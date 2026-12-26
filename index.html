@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>ВОС TSC</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ВОС TSC"><meta name="theme-color" content="#17324a">
 <style>body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#17324a;color:#fff;font:17px Arial,sans-serif}form{width:min(320px,86vw);text-align:center}img{width:96px;border-radius:20px}label{display:block;margin:18px 0 8px}input,button{box-sizing:border-box;width:100%;height:52px;border:0;border-radius:10px;font-size:20px;text-align:center}button{margin-top:12px;background:#1f8f4d;color:#fff;font-weight:bold}p{min-height:24px;color:#ffd9a0}</style></head><body>
-<form id="f"><img src="icon-192.png" alt=""><label for="c">Введите код</label><input id="c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button>Открыть</button><p id="m" role="status"></p></form>
+<form id="f"><img src="icon-192.png" alt=""><label for="c">Введите код</label><input id="c" inputmode="numeric" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button>Открыть</button><p id="m" role="status"></p></form>
 <script>
 (()=>{const $=i=>document.getElementById(i),K='vos-code',get=()=>{try{return localStorage.getItem(K)}catch(e){return null}},put=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
@@ -8,7 +8,7 @@ async function go(raw,saved){const code=raw.toLowerCase().replace(/[^a-z0-9]/g,'
 try{const r=await fetch('data.bin');if(!r.ok)throw 0;b=await r.arrayBuffer()}catch(e){$('m').textContent='Нет связи. Проверьте интернет.';return}
 let h;try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
 const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
-h=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28))}catch(e){if(saved)put('');$('m').textContent='Код не подошёл.';return}
+h=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28))}catch(e){if(saved)put('');$('m').textContent=saved?'Код сменился, введите новый.':'Код не подошёл.';return}
 try{h=await new Response(new Blob([h]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){$('m').textContent='Обновите iOS: нужна 16.4 или новее.';return}
 put(code);document.open();document.write(h);document.close()}
 $('f').onsubmit=e=>{e.preventDefault();go($('c').value)};const s=get();if(s)go(s,1)})();
